@@ -39,7 +39,7 @@ async def create_user(user:UserCreate,db:Session=Depends(get_db)):
         "role": db_user.category
     }
 
-@router.post("/token",status_code=status.HTTP_201_CREATED)
+@router.post("/token",status_code=status.HTTP_200_OK)
 async def login(form_data: OAuth2PasswordRequestForm = Depends(),db:Session = Depends(get_db)):
     db_user = await authenticate(db,form_data.username, form_data.password)
     if not db_user:

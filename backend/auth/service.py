@@ -87,17 +87,13 @@ async def authenticate(db: Session, username: str, password: str):
     return db_user
 
 
-async def update_user(db:Session, db_user:User,user_update:UserUpdate):
-    db_user.bio = user_update.bio or db_user.bio
-    db_user.name = user_update.name or db_user.name
-    db_user.dob = user_update.dob or db_user.dob
-    db_user.gender = user_update.gender or db_user.gender
-    db_user.location = user_update.location or db_user.location
-    db_user.profile_pic = user_update.profile_pic or db_user.profile_pic
-    db_user.email = user_update.email or db_user.email
-    db_user.username = user_update.username or db_user.username
+async def update_user(db: Session, db_user: User, user_update: UserUpdate):
+    for field, value in user_update.model_dump(exclude_unset=True).items():
+        setattr(db_user, field, value)
 
     db.commit()
+    db.refresh(db_user)
+    return db_user
 
 async def change_password(
     db: Session,
